@@ -68,5 +68,3 @@ Everything except register and login needs a token in the header: `Authorization
 | PUT | /api/fees/:id/pay | Warden | Mark a fee paid |
 | DELETE | /api/fees/:id | Warden | Delete an unpaid fee |
 | GET | /api/stats | Warden | Numbers for the dashboard |
-
-To understand the code, read `CODE_GUIDE.md`.

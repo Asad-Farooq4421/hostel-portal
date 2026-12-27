@@ -28,6 +28,7 @@ nav a {
 }
 
 nav a:hover { color: var(--ink); background: var(--ground); }
+nav a:focus-visible { outline-offset: -3px; } /* keeps the outline inside, so it is not cut off */
 nav a.current { color: var(--primary); background: var(--primary-pale); font-weight: 600; }
 
 .person { display: flex; align-items: center; gap: 16px; }
