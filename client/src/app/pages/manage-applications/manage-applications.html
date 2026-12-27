@@ -1,0 +1,92 @@
+<main class="page">
+  <header class="page-head">
+    <h1>Applications</h1>
+    <p>Approving reserves a bed. Checking out frees it for the next student.</p>
+  </header>
+
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  }
+
+  <div class="tabs" role="group" aria-label="Filter by status">
+    @for (item of statuses; track item) {
+      <button type="button" [class.current]="item === status()" [attr.aria-pressed]="item === status()" (click)="status.set(item); opened.set(null)">
+        {{ item }} <span>{{ countOf(item) }}</span>
+      </button>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="soft">Loading applications</p>
+  }
+
+  <ul class="list">
+    @for (application of shown(); track application._id) {
+      <li class="panel">
+        <div class="row">
+          <div class="who">
+            <strong>{{ application.student.name }}</strong>
+            <span class="soft">{{ application.student.registrationNo }}</span>
+          </div>
+          <div>
+            <strong>Room {{ application.room.roomNumber }}</strong>
+            <span class="soft">{{ application.room.freeBeds }} of {{ application.room.capacity }} beds free</span>
+          </div>
+          <div>
+            <span class="soft">Applied</span>
+            {{ application.createdAt | date: 'd MMM y' }}
+          </div>
+          <div class="actions">
+            @switch (application.status) {
+              @case ('Pending') {
+                @if (opened()?._id !== application._id) {
+                  <button class="btn small" type="button" [disabled]="rooms().length === 0" (click)="open(application)">Review</button>
+                }
+              }
+              @case ('Approved') {
+                <button class="btn small" type="button" [disabled]="busy()" (click)="checkIn(application)">Check in</button>
+              }
+              @case ('Checked In') {
+                <button class="btn quiet small" type="button" [disabled]="busy()" (click)="checkOut(application)">Check out</button>
+              }
+            }
+          </div>
+        </div>
+
+        @if (application.note) {
+          <p class="note">Student's note: {{ application.note }}</p>
+        }
+        @if (application.wardenRemark) {
+          <p class="note">Your message: {{ application.wardenRemark }}</p>
+        }
+
+        @if (opened()?._id === application._id) {
+          <div class="review">
+            <label class="field">
+              Room to allot
+              <select [(ngModel)]="roomId">
+                @if (!roomId) { <option value="">Requested room is full. Choose another</option> }
+                @for (room of freeRooms(); track room._id) {
+                  <option [value]="room._id">
+                    {{ room.roomNumber }}, {{ room.freeBeds }} free{{ room._id === application.room._id ? ' (requested)' : '' }}
+                  </option>
+                }
+              </select>
+            </label>
+            <label class="field">
+              Message to the student (optional)
+              <input maxlength="300" [(ngModel)]="remark">
+            </label>
+            <div class="actions">
+              <button class="btn" type="button" [disabled]="!roomId || busy()" (click)="approve(application)">Approve</button>
+              <button class="btn quiet danger" type="button" [disabled]="busy()" (click)="reject(application)">Reject</button>
+              <button class="btn quiet" type="button" (click)="opened.set(null)">Close</button>
+            </div>
+          </div>
+        }
+      </li>
+    } @empty {
+      @if (!loading() && !failed()) { <li class="soft">No applications are {{ status().toLowerCase() }}.</li> }
+    }
+  </ul>
+</main>

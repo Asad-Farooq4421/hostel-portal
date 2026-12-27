@@ -1,0 +1,5 @@
+.top { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
+h2 { margin-bottom: 16px; }
+.residents { margin: 0 0 22px; padding: 0 0 8px; list-style: none; border-bottom: 1px solid var(--line); }
+.residents li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.residents small { display: block; }

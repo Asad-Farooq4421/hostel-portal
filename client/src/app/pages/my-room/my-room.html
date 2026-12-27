@@ -1,0 +1,67 @@
+<main class="page">
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  } @else if (loading()) {
+    <p class="soft">Loading your room</p>
+  } @else {
+    <header class="page-head">
+      <h1>{{ headline() }}</h1>
+      <p>{{ nextStep() }}</p>
+    </header>
+
+    @if (active(); as application) {
+      <section class="panel stay">
+        <div class="door" [class.lit]="application.status === 'Checked In'" aria-hidden="true">
+          <span>{{ application.room.roomNumber }}</span>
+        </div>
+
+        <div>
+          <app-status-steps [application]="application" />
+
+          <dl class="facts">
+            <dt>Block and floor</dt>
+            <dd>Block {{ application.room.block }}, floor {{ application.room.floor }}</dd>
+            <dt>Beds in the room</dt>
+            <dd>{{ application.room.capacity }}</dd>
+            <dt>Air conditioning</dt>
+            <dd>{{ application.room.hasAC ? 'Yes' : 'No' }}</dd>
+            <dt>Monthly rent</dt>
+            <dd>{{ application.room.monthlyRent | rupees }}</dd>
+            @if (application.note) {
+              <dt>Your note</dt>
+              <dd>{{ application.note }}</dd>
+            }
+            @if (application.wardenRemark) {
+              <dt>Message from the warden</dt>
+              <dd>{{ application.wardenRemark }}</dd>
+            }
+          </dl>
+
+          @if (application.status === 'Pending') {
+            <button class="btn quiet danger" type="button" (click)="cancel(application)">Cancel application</button>
+          }
+        </div>
+      </section>
+    } @else {
+      <a class="btn" routerLink="/student/find-room">Find a room</a>
+    }
+
+    @if (past().length) {
+      <section class="past">
+        <h2>Earlier applications</h2>
+        <ul>
+          @for (application of past(); track application._id) {
+            <li class="panel">
+              <strong>Room {{ application.room.roomNumber }}</strong>
+              <span class="tag" [class.bad]="application.status === 'Rejected'">{{ application.status }}</span>
+              <span class="soft">Applied {{ application.createdAt | date: 'd MMM y' }}</span>
+              @if (application.wardenRemark) {
+                <span class="remark">Warden: {{ application.wardenRemark }}</span>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</main>

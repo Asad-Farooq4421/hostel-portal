@@ -1,0 +1,84 @@
+<main class="page">
+  <header class="page-head">
+    <h1>Find a room</h1>
+    <p>Each window is a room and each pane is a bed. Blue panes are free and yellow panes are taken.</p>
+  </header>
+
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  }
+
+  <div class="filters">
+    <label class="field">
+      Beds in the room
+      <select [ngModel]="beds()" (ngModelChange)="beds.set($event)">
+        <option value="any">Any</option>
+        <option value="1">1 bed</option>
+        <option value="2">2 beds</option>
+        <option value="3">3 beds</option>
+        <option value="4">4 beds</option>
+      </select>
+    </label>
+    <label class="field">
+      Rent per month
+      <select [ngModel]="maxRent()" (ngModelChange)="maxRent.set($event)">
+        <option value="any">Any</option>
+        <option value="10000">Up to Rs 10,000</option>
+        <option value="15000">Up to Rs 15,000</option>
+        <option value="20000">Up to Rs 20,000</option>
+      </select>
+    </label>
+    <label class="check">
+      <input type="checkbox" [ngModel]="onlyAC()" (ngModelChange)="onlyAC.set($event)">
+      Air conditioning
+    </label>
+    <p class="soft" aria-live="polite" [hidden]="rooms().length === 0">
+      {{ matches().length }} {{ matches().length === 1 ? 'room has' : 'rooms have' }} a free bed
+    </p>
+  </div>
+
+  <div class="with-side">
+    <app-building
+      [rooms]="rooms()"
+      [selectedId]="selected()?._id ?? null"
+      [dimmedIds]="dimmedIds()"
+      (roomClicked)="selected.set($event)"
+    />
+
+    <aside class="panel">
+      @if (selected(); as room) {
+        <h2>Room {{ room.roomNumber }}</h2>
+        <dl class="facts">
+          <dt>Free beds</dt>
+          <dd>{{ room.freeBeds }} of {{ room.capacity }}</dd>
+          <dt>Location</dt>
+          <dd>Block {{ room.block }}, floor {{ room.floor }}</dd>
+          <dt>Air conditioning</dt>
+          <dd>{{ room.hasAC ? 'Yes' : 'No' }}</dd>
+          <dt>Monthly rent</dt>
+          <dd>{{ room.monthlyRent | rupees }}</dd>
+        </dl>
+
+        @if (activeApplication(); as application) {
+          <p class="soft">
+            You already have an application for room {{ application.room.roomNumber }}.
+            <a routerLink="/student/my-room">See my room</a>
+          </p>
+        } @else if (room.freeBeds === 0) {
+          <p class="soft">This room is full. Choose a window with a blue pane.</p>
+        } @else {
+          <label class="field">
+            Note for the warden (optional)
+            <textarea maxlength="300" [(ngModel)]="note" placeholder="Example: I would like a lower floor"></textarea>
+          </label>
+          <button class="btn" type="button" [disabled]="sending()" (click)="apply(room)">
+            Apply for room {{ room.roomNumber }}
+          </button>
+        }
+      } @else {
+        <h2>No room chosen</h2>
+        <p class="soft">Choose a window in the building to see its rent and free beds.</p>
+      }
+    </aside>
+  </div>
+</main>

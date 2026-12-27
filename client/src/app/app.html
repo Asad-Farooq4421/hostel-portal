@@ -1,0 +1,42 @@
+@if (auth.currentUser(); as user) {
+  <header class="bar">
+    <a class="brand" [routerLink]="auth.homePage()">
+      <img src="favicon.svg" alt="" width="30" height="30">
+      Hostel Portal
+    </a>
+
+    <nav aria-label="Main">
+      @for (link of links(); track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="current" ariaCurrentWhenActive="page">{{ link.label }}</a>
+      }
+    </nav>
+
+    <div class="person">
+      <span>
+        <strong>{{ user.name }}</strong>
+        <small>{{ user.role === 'warden' ? 'Warden' : user.registrationNo }}</small>
+      </span>
+      <button class="btn quiet small" type="button" (click)="auth.logout()">Log out</button>
+    </div>
+  </header>
+}
+
+<router-outlet />
+
+<div class="message-area" aria-live="polite">
+  @if (messages.message(); as message) {
+    <p class="message" [class.error]="message.isError">{{ message.text }}</p>
+  }
+</div>
+
+@if (messages.question(); as question) {
+  <div class="cover" (document:keydown.escape)="question.answer(false)">
+    <div class="question" role="alertdialog" aria-modal="true" aria-labelledby="question-text">
+      <p id="question-text">{{ question.text }}</p>
+      <div class="actions">
+        <button class="btn quiet" type="button" (click)="question.answer(false)">Go back</button>
+        <button class="btn" type="button" (click)="question.answer(true)">{{ question.yesLabel }}</button>
+      </div>
+    </div>
+  </div>
+}

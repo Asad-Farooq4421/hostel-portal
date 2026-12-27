@@ -1,0 +1,90 @@
+<main class="page">
+  <header class="page-head">
+    <h1>Fees</h1>
+    <p>Add a monthly fee for a student who lives in the hostel, and mark it paid when they pay at the office.</p>
+  </header>
+
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  }
+
+  <form class="panel add" #feeForm="ngForm" (ngSubmit)="add()">
+    <label class="field">
+      Student
+      <select name="student" required [ngModel]="studentId" (ngModelChange)="chooseStudent($event)">
+        <option value="" disabled>Choose a student</option>
+        @for (item of residents(); track item._id) {
+          <option [value]="item.student._id">{{ item.student.name }}, {{ item.room.roomNumber }}</option>
+        }
+      </select>
+    </label>
+    <label class="field">
+      Month
+      <input name="month" type="month" required [(ngModel)]="newMonth">
+    </label>
+    <label class="field">
+      Amount in rupees
+      <input name="amount" type="number" min="1" required [(ngModel)]="amount">
+    </label>
+    <button class="btn" type="submit" [disabled]="feeForm.invalid || busy()">Add fee</button>
+  </form>
+
+  <section class="panel">
+    <div class="filters">
+      <label class="field">
+        Status
+        <select [ngModel]="status()" (ngModelChange)="status.set($event)">
+          <option value="Unpaid">Unpaid</option>
+          <option value="Paid">Paid</option>
+          <option value="all">All</option>
+        </select>
+      </label>
+      <label class="field">
+        Month
+        <select [ngModel]="month()" (ngModelChange)="month.set($event)">
+          <option value="all">All months</option>
+          @for (item of months(); track item) {
+            <option [value]="item">{{ item | monthName }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        Search
+        <input type="search" placeholder="Name or registration number" [ngModel]="search()" (ngModelChange)="search.set($event)">
+      </label>
+      <p class="soft">{{ shown().length }} {{ shown().length === 1 ? 'fee' : 'fees' }}, {{ shownTotal() | rupees }}</p>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>Student</th><th>Room</th><th>Month</th><th>Status</th><th class="number">Amount</th><th><span class="soft">Actions</span></th></tr>
+        </thead>
+        <tbody>
+          @for (fee of shown(); track fee._id) {
+            <tr>
+              <td>{{ fee.student.name }}<small>{{ fee.student.registrationNo }}</small></td>
+              <td>{{ fee.room.roomNumber }}</td>
+              <td>{{ fee.month | monthName }}</td>
+              <td>
+                <span class="tag" [class.good]="fee.status === 'Paid'" [class.warn]="fee.status === 'Unpaid'">{{ fee.status }}</span>
+                @if (fee.paidAt) { <small>{{ fee.paidAt | date: 'd MMM y' }}</small> }
+              </td>
+              <td class="number">{{ fee.amount | rupees }}</td>
+              <td>
+                @if (fee.status === 'Unpaid') {
+                  <div class="actions">
+                    <button class="btn small" type="button" [disabled]="busy()" (click)="markPaid(fee)">Mark paid</button>
+                    <button class="btn quiet danger small" type="button" (click)="remove(fee)">Delete</button>
+                  </div>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="soft">{{ loading() ? 'Loading fees' : failed() ? 'Fees could not be loaded.' : 'No fees match these filters.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

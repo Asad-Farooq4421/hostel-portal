@@ -1,0 +1,40 @@
+<div class="blocks">
+  @for (block of blocks(); track block.name) {
+    <section [attr.aria-label]="'Block ' + block.name">
+      <h3>Block {{ block.name }}</h3>
+      <div class="wall">
+        @for (floor of block.floors; track floor.number) {
+          <div class="floor">
+            <span class="floor-name">{{ floor.number === 0 ? 'Ground' : 'Floor ' + floor.number }}</span>
+            <div class="windows">
+              @for (room of floor.rooms; track room._id) {
+                <button
+                  type="button"
+                  class="window"
+                  [class.selected]="room._id === selectedId()"
+                  [class.dimmed]="dimmedIds().includes(room._id)"
+                  [attr.aria-label]="describe(room)"
+                  [attr.aria-pressed]="room._id === selectedId()"
+                  [title]="describe(room)"
+                  (click)="roomClicked.emit(room)"
+                >
+                  <span class="panes">
+                    @for (taken of beds(room); track $index) {
+                      <span class="pane" [class.lit]="taken"></span>
+                    }
+                  </span>
+                  <span class="room-number">{{ room.roomNumber }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+<p class="legend">
+  <span><i class="pane"></i> Free bed</span>
+  <span><i class="pane lit"></i> Taken bed</span>
+</p>

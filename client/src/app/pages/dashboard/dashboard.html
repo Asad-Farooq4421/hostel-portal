@@ -1,0 +1,79 @@
+<main class="page">
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  } @else if (stats(); as data) {
+    <header class="page-head">
+      <h1>{{ takenBeds() }} of {{ totalBeds() }} beds are taken</h1>
+      <p>
+        @for (block of data.bedsByBlock; track block.block) {
+          Block {{ block.block }} has {{ block.beds - block.occupied }} free beds in {{ block.rooms }} rooms.
+        }
+      </p>
+    </header>
+
+    <div class="with-side">
+      <app-building [rooms]="rooms()" (roomClicked)="openRoom($event)" />
+
+      <aside class="panel todo">
+        <h2>Waiting for you</h2>
+        <a routerLink="/warden/applications">
+          <strong>{{ pending() }}</strong> to approve or reject
+        </a>
+        <a routerLink="/warden/applications" [queryParams]="{ status: 'Approved' }">
+          <strong>{{ approved() }}</strong> approved, not checked in yet
+        </a>
+        <a routerLink="/warden/fees">
+          <strong>{{ data.totalUnpaid | rupees }}</strong> in unpaid fees
+        </a>
+      </aside>
+    </div>
+
+    <div class="lower">
+      <section class="panel">
+        <h2>Fees by month</h2>
+        @if (data.feesByMonth.length) {
+          <p class="key">
+            <span><i class="paid"></i> Paid</span>
+            <span><i class="unpaid"></i> Unpaid</span>
+          </p>
+          <div class="chart">
+            @for (month of data.feesByMonth; track month.month) {
+              <div class="month" tabindex="0">
+                <div class="column">
+                  @if (month.unpaid) { <span class="unpaid" [style.height.%]="heightOf(month.unpaid)"></span> }
+                  @if (month.paid) { <span class="paid" [style.height.%]="heightOf(month.paid)"></span> }
+                </div>
+                <strong>{{ month.month | monthName: 'short' }}</strong>
+                <small>{{ month.paid | rupees }} paid</small>
+                <small>{{ month.unpaid | rupees }} unpaid</small>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="soft">No fees added yet.</p>
+        }
+      </section>
+
+      <section class="panel">
+        <h2>Students who owe the most</h2>
+        <table>
+          <tbody>
+            @for (student of data.topUnpaid; track student.registrationNo) {
+              <tr>
+                <td>{{ student.name }}<small>{{ student.registrationNo }}</small></td>
+                <td class="number">
+                  <strong>{{ student.owed | rupees }}</strong>
+                  <small>{{ student.months }} {{ student.months === 1 ? 'month' : 'months' }}</small>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td class="soft">Nobody owes anything.</td></tr>
+            }
+          </tbody>
+        </table>
+      </section>
+    </div>
+  } @else {
+    <p class="soft">Loading the dashboard</p>
+  }
+</main>

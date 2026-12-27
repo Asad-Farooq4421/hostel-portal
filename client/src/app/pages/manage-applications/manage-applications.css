@@ -1,0 +1,20 @@
+.tabs { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; }
+.tabs button { padding: 8px 16px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink-soft); font: 500 0.95rem var(--body); white-space: nowrap; cursor: pointer; }
+.tabs button:hover { color: var(--ink); }
+.tabs button.current { background: var(--night); border-color: var(--night); color: #fff; }
+.tabs span { margin-left: 4px; opacity: 0.8; }
+
+.list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.list .panel { padding: 18px 24px; }
+.row { display: grid; grid-template-columns: 1.4fr 1.2fr 1fr auto; gap: 20px; align-items: center; }
+.row > div:not(.actions) { display: grid; }
+.row .actions { justify-content: flex-end; min-width: 110px; }
+.note { margin: 12px 0 0; padding-left: 14px; border-left: 3px solid var(--line); }
+
+.review { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.review .actions { grid-column: 1 / -1; }
+
+@media (max-width: 720px) {
+  .row { grid-template-columns: 1fr 1fr; }
+  .review { grid-template-columns: 1fr; }
+}

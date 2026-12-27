@@ -1,0 +1,51 @@
+<main class="split">
+  <section class="picture" aria-hidden="true">
+    <p class="line">Pick your window. We will keep the light on.</p>
+    <div class="hostel">
+      @for (lit of windows; track $index) {
+        <span [class.lit]="lit"></span>
+      }
+    </div>
+  </section>
+
+  <section class="form-side">
+    <form #registerForm="ngForm" (ngSubmit)="register()">
+      <h1>Create a student account</h1>
+      <p class="soft">You need this once, to apply for a hostel room.</p>
+
+      @if (error()) {
+        <p class="form-error" role="alert">{{ error() }}</p>
+      }
+
+      <label class="field">
+        Full name
+        <input name="name" autocomplete="name" required [(ngModel)]="form.name">
+      </label>
+      <div class="two">
+        <label class="field">
+          Registration number
+          <input name="registrationNo" placeholder="FA23-BCS-000" required [(ngModel)]="form.registrationNo">
+        </label>
+        <label class="field">
+          Phone
+          <input name="phone" type="tel" autocomplete="tel" [(ngModel)]="form.phone">
+        </label>
+      </div>
+      <label class="field">
+        Email
+        <input name="email" type="email" autocomplete="email" required [(ngModel)]="form.email">
+      </label>
+      <label class="field">
+        Password
+        <input name="password" type="password" autocomplete="new-password" required minlength="8" [(ngModel)]="form.password">
+        <small>At least 8 characters</small>
+      </label>
+
+      <button class="btn wide" type="submit" [disabled]="registerForm.invalid || loading()">
+        {{ loading() ? 'Creating account' : 'Create account' }}
+      </button>
+
+      <p>Already registered? <a routerLink="/login">Log in</a></p>
+    </form>
+  </section>
+</main>

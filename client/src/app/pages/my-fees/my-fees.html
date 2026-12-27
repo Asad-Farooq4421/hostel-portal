@@ -1,0 +1,36 @@
+<main class="page">
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  } @else if (loading()) {
+    <p class="soft">Loading your fees</p>
+  } @else if (fees().length === 0) {
+    <header class="page-head">
+      <h1>No fees yet</h1>
+      <p>Your monthly fees appear here after you check in to a room.</p>
+    </header>
+  } @else {
+    <header class="page-head">
+      <h1>{{ totalUnpaid() ? 'You owe ' + (totalUnpaid() | rupees) : 'All your fees are paid' }}</h1>
+      <p>Pay at the hostel office. The warden marks the month as paid.</p>
+    </header>
+
+    <div class="panel table-scroll">
+      <table>
+        <thead>
+          <tr><th>Month</th><th>Room</th><th>Status</th><th>Paid on</th><th class="number">Amount</th></tr>
+        </thead>
+        <tbody>
+          @for (fee of fees(); track fee._id) {
+            <tr>
+              <td><strong>{{ fee.month | monthName }}</strong></td>
+              <td>{{ fee.room.roomNumber }}</td>
+              <td><span class="tag" [class.good]="fee.status === 'Paid'" [class.warn]="fee.status === 'Unpaid'">{{ fee.status }}</span></td>
+              <td>{{ fee.paidAt ? (fee.paidAt | date: 'd MMM y') : 'Not paid' }}</td>
+              <td class="number">{{ fee.amount | rupees }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

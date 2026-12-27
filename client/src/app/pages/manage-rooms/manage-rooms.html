@@ -1,0 +1,75 @@
+<main class="page">
+  <header class="page-head top">
+    <div>
+      <h1>Rooms</h1>
+      <p>Choose a window to edit the room and see who lives there.</p>
+    </div>
+    <button class="btn quiet" type="button" [disabled]="!selected()" (click)="startNew()">Add a room</button>
+  </header>
+
+  @if (failed()) {
+    <p class="form-error">Could not load this page. Check that the backend is running, then refresh.</p>
+  }
+
+  <div class="with-side">
+    <app-building [rooms]="rooms()" [selectedId]="selected()?._id ?? null" (roomClicked)="select($event)" />
+
+    <aside class="panel">
+      <h2>{{ selected() ? 'Room ' + selected()!.roomNumber : 'New room' }}</h2>
+
+      @if (selected()) {
+        <ul class="residents">
+          @for (item of residents(); track item._id) {
+            <li>
+              <span>{{ item.student.name }}<small class="soft">{{ item.student.registrationNo }}</small></span>
+              <span class="tag" [class.good]="item.status === 'Checked In'" [class.info]="item.status === 'Approved'">{{ item.status }}</span>
+            </li>
+          } @empty {
+            <li class="soft">Nobody lives here.</li>
+          }
+        </ul>
+      }
+
+      <form #roomForm="ngForm" (ngSubmit)="save()">
+        <div class="two">
+          <label class="field">
+            Room number
+            <input name="roomNumber" required placeholder="A-105" [(ngModel)]="form().roomNumber">
+          </label>
+          <label class="field">
+            Block
+            <select name="block" [(ngModel)]="form().block">
+              <option value="A">A</option>
+              <option value="B">B</option>
+            </select>
+          </label>
+          <label class="field">
+            Floor
+            <input name="floor" type="number" min="0" max="5" required [(ngModel)]="form().floor">
+          </label>
+          <label class="field">
+            Beds
+            <input name="capacity" type="number" min="1" max="4" required [(ngModel)]="form().capacity">
+          </label>
+        </div>
+        <label class="field">
+          Monthly rent in rupees
+          <input name="monthlyRent" type="number" min="0" step="500" required [(ngModel)]="form().monthlyRent">
+        </label>
+        <label class="check">
+          <input name="hasAC" type="checkbox" [(ngModel)]="form().hasAC">
+          Air conditioning
+        </label>
+
+        <div class="actions">
+          <button class="btn" type="submit" [disabled]="roomForm.invalid || saving()">
+            {{ selected() ? 'Save changes' : 'Add room' }}
+          </button>
+          @if (selected(); as room) {
+            <button class="btn quiet danger" type="button" (click)="remove(room)">Delete</button>
+          }
+        </div>
+      </form>
+    </aside>
+  </div>
+</main>

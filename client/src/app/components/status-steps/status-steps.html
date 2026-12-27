@@ -1,0 +1,9 @@
+<ol>
+  @for (step of steps(); track step.label) {
+    <li [class.done]="step.doneAt">
+      <span class="dot" aria-hidden="true"></span>
+      <strong>{{ step.label }}</strong>
+      <small>{{ step.doneAt ? (step.doneAt | date: 'd MMM y') : 'Not yet' }}</small>
+    </li>
+  }
+</ol>

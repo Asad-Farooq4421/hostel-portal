@@ -1,0 +1,18 @@
+ol { display: grid; grid-template-columns: repeat(4, 1fr); margin: 24px 0; padding: 0; list-style: none; }
+li { position: relative; display: grid; gap: 2px; padding-top: 28px; color: var(--ink-soft); }
+
+/* The line that joins the steps */
+li::before { content: ''; position: absolute; top: 8px; left: 0; width: 100%; height: 3px; background: var(--line); }
+li:last-child::before { display: none; }
+li.done:has(+ .done)::before { background: var(--primary); }
+
+.dot { position: absolute; top: 0; left: 0; width: 19px; height: 19px; border: 3px solid var(--line); border-radius: 50%; background: var(--surface); }
+.done .dot { border-color: var(--primary); background: var(--lit); }
+.done strong { color: var(--ink); }
+strong { font-weight: 600; }
+
+@media (max-width: 560px) {
+  ol { grid-template-columns: 1fr; gap: 14px; }
+  li { padding: 0 0 0 32px; }
+  li::before { top: 8px; left: 8px; width: 3px; height: calc(100% + 14px); }
+}

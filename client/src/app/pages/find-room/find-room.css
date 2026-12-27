@@ -1,0 +1,5 @@
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 20px; margin-bottom: 28px; }
+.filters .field { width: 190px; margin: 0; }
+.filters .check { margin: 0; padding-bottom: 12px; }
+.filters p { margin: 0 0 0 auto; padding-bottom: 10px; }
+@media (max-width: 720px) { .filters p { margin: 0; } }

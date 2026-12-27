@@ -1,0 +1,32 @@
+.stay { display: grid; grid-template-columns: clamp(200px, 17vw, 320px) 1fr; gap: clamp(40px, 4vw, 72px); padding: 32px; }
+
+/* A door with the room number. The light above it is on once you live there. */
+.door {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  height: clamp(300px, 24vw, 440px);
+  padding-top: 64px;
+  border: 10px solid #35566b;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--night);
+  color: #fff;
+  font: 650 2rem var(--display);
+}
+.door::before { content: ''; position: absolute; top: 22px; width: 56px; height: 18px; border-radius: 4px; background: #3c5d70; }
+.door.lit::before { background: var(--lit); }
+.door::after { content: ''; position: absolute; right: 16px; top: 55%; width: 12px; height: 12px; border-radius: 50%; background: var(--unlit); }
+
+app-status-steps { display: block; }
+.facts { max-width: 760px; }
+
+.past { margin-top: 44px; }
+.past ul { display: grid; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.past li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 20px; }
+.remark { flex-basis: 100%; }
+
+@media (max-width: 720px) {
+  .stay { grid-template-columns: 1fr; padding: 20px; }
+  .door { height: 150px; padding-top: 52px; }
+}
