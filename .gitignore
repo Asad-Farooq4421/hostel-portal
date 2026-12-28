@@ -3,3 +3,4 @@ dist/
 .angular/
 .env
 CODE_GUIDE.md
+.vercel/

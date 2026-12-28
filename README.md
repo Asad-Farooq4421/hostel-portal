@@ -31,6 +31,14 @@ npm start
 
 The server needs a settings file, `server/.env`. `setup.bat` creates it. If you use the manual way, copy `server/.env.example` to `server/.env` before `npm run seed`. Then change `JWT_SECRET` in it to any long random text.
 
+## Put it online (Vercel)
+
+`vercel.json` builds the Angular website and `api/index.js` runs the backend, so both share one address. The database is a free MongoDB Atlas cluster.
+
+1. Import the repository in Vercel. Leave the root directory and build settings as they are.
+2. Add two environment variables: `MONGO_URI` (the Atlas address, ending in `/hostel_portal`) and `JWT_SECRET` (any long random text).
+3. Deploy. The sample data is added once from your own computer by running `npm run seed` with `MONGO_URI` set to the Atlas address.
+
 ## Logins
 
 | Who | Email | Password | Good for showing |

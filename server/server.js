@@ -10,7 +10,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // 1. Middleware that runs on every request
-app.use(cors({ origin: process.env.CLIENT_URL })); // lets our Angular app read replies in the browser
+app.use(cors({ origin: process.env.CLIENT_URL || false })); // lets our Angular app read replies in the browser
 app.use(express.json()); // turns the JSON body into req.body
 
 // 2. Routes
@@ -29,7 +29,16 @@ app.use((req, res) => {
 // 4. Any error thrown above lands here
 app.use(errorHandler);
 
+// This part runs only on your own computer (node server.js).
 // Connect to the database first, then start listening.
-connectDB().then(() => {
-  app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
-});
+if (require.main === module) {
+  connectDB()
+    .then(() => app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`)))
+    .catch((error) => {
+      console.error(`Could not connect to MongoDB: ${error.message}`);
+      console.error('Is the MongoDB service running on this computer?');
+      process.exit(1);
+    });
+}
+
+module.exports = app; // Vercel uses the app from api/index.js

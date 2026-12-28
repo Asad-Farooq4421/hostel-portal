@@ -84,8 +84,8 @@ async function seed() {
   if (process.env.NODE_ENV === 'production') throw new Error('Seeding is for development only.');
 
   console.log('Clearing old data...');
-  await mongoose.connection.dropDatabase();
-  // dropDatabase also removes the unique indexes, so build them again.
+  for (const model of [User, Room, Application, Fee]) await model.deleteMany({});
+  // Make sure the unique indexes exist before adding data.
   await Promise.all([User, Room, Application, Fee].map((model) => model.syncIndexes()));
 
   await User.create({

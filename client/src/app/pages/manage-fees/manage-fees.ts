@@ -68,11 +68,13 @@ export class ManageFees implements OnInit {
       next: (response) => {
         this.fees.set(response.data);
         this.loading.set(false);
+        this.busy.set(false); // the list is fresh, buttons work again
       },
       error: (err) => {
         this.messages.error(err);
         this.failed.set(true);
         this.loading.set(false);
+        this.busy.set(false); // the list is fresh, buttons work again
       }
     });
   }
@@ -84,10 +86,10 @@ export class ManageFees implements OnInit {
   }
 
   add(): void {
+    if (this.busy()) return;
     this.busy.set(true);
     this.feeService.createFee(this.studentId, this.newMonth, this.amount).subscribe({
       next: () => {
-        this.busy.set(false);
         this.messages.success('Fee added');
         this.studentId = '';
         this.amount = null;
@@ -101,10 +103,10 @@ export class ManageFees implements OnInit {
   }
 
   markPaid(fee: Fee): void {
+    if (this.busy()) return;
     this.busy.set(true);
     this.feeService.markPaid(fee._id).subscribe({
       next: () => {
-        this.busy.set(false);
         this.messages.success(`${fee.student.name}: fee marked paid`);
         this.load();
       },

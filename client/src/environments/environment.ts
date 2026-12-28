@@ -1,4 +1,5 @@
-// The address of our backend. Every service uses this.
+// Used for the online version. The website and the API share one address,
+// so "/api" is enough.
 export const environment = {
-  apiUrl: 'http://localhost:5000/api'
+  apiUrl: '/api'
 };

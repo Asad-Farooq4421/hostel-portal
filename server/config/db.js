@@ -2,14 +2,10 @@
 const mongoose = require('mongoose');
 
 async function connectDB() {
-  try {
-    const connection = await mongoose.connect(process.env.MONGO_URI);
-    console.log(`MongoDB connected: ${connection.connection.name}`);
-  } catch (error) {
-    console.error(`Could not connect to MongoDB: ${error.message}`);
-    console.error('Is the MongoDB service running on this computer?');
-    process.exit(1);
-  }
+  if (mongoose.connection.readyState === 1) return; // already connected
+
+  await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000 });
+  console.log(`MongoDB connected: ${mongoose.connection.name}`);
 }
 
 module.exports = connectDB;
